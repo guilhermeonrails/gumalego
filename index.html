@@ -5,146 +5,241 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gustavo Lima — Editor de Vídeo </title>
   <meta name="description" content="Portfólio de Gustavo Lima, editor de vídeo. Demo reel, trabalhos e contato.">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    document.documentElement.classList.add('js');
+    // segurança: se o JS principal falhar, mostra tudo
+    setTimeout(function () { if (!document.body.classList.contains('is-loaded')) document.documentElement.classList.remove('js'); }, 3000);
+  </script>
 </head>
 <body>
 
+  <div class="grain" aria-hidden="true"></div>
+
   <nav class="navbar" id="navbar">
     <div class="nav-container">
-      <a href="#hero" class="nav-logo">Gustavo Lima</a>
-      <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">
+      <a href="#hero" class="nav-logo"><span class="rec-dot" aria-hidden="true"></span>Gustavo Lima</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks">
         <span></span><span></span><span></span>
       </button>
       <ul class="nav-links" id="navLinks">
-        <li><a href="#trabalhos">Trabalhos</a></li>
-        <li><a href="#ferramentas">Ferramentas</a></li>
-        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#trabalhos"><span class="nav-num">01</span>Trabalhos</a></li>
+        <li><a href="#ferramentas"><span class="nav-num">02</span>Ferramentas</a></li>
+        <li><a href="#sobre"><span class="nav-num">03</span>Sobre</a></li>
         <li><a href="#contato" class="nav-cta">Contato</a></li>
       </ul>
     </div>
   </nav>
 
+  <!-- ===================== HERO ===================== -->
   <section id="hero" class="hero">
-    <div class="hero-intro">
-      <h1 class="hero-title">Gustavo Lima<span class="hero-title-role">Editor de Vídeo</span></h1>
-      <p class="hero-tagline">Edição com ritmo, alma e resultado.</p>
+    <div class="hero-bg" aria-hidden="true">
+      <img class="hero-poster" id="heroPoster" alt="">
+      <div class="hero-video" id="heroVideo"></div>
+    </div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+    <div class="letterbox letterbox-top" aria-hidden="true"></div>
+    <div class="letterbox letterbox-bottom" aria-hidden="true"></div>
+
+    <div class="hero-hud" aria-hidden="true">
+      <span class="hud-rec"><span class="rec-dot"></span>REC</span>
+      <span class="hud-timecode" id="heroTimecode">00:00:00:00</span>
+      <span class="hud-label">Demo Reel</span>
+      <span class="hud-corner hud-corner-tl"></span>
+      <span class="hud-corner hud-corner-tr"></span>
+      <span class="hud-corner hud-corner-bl"></span>
+      <span class="hud-corner hud-corner-br"></span>
     </div>
 
-    <div class="hero-media">
-      <div class="hero-reel">
-        <p class="hero-reel-label">Demo Reel</p>
-        <div id="hero-reel-player" class="reel-player" data-state="idle"></div>
+    <div class="hero-content">
+      <p class="eyebrow hero-eyebrow">Editor de vídeo — Publicidade &amp; YouTube</p>
+      <h1 class="hero-title">
+        <span class="hero-line"><span>Gustavo</span></span>
+        <span class="hero-line"><span>Lima<span class="hero-dot">.</span></span></span>
+      </h1>
+      <p class="hero-tagline">Edição com ritmo, alma e resultado.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="playReel" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          Assistir ao reel
+        </button>
+        <a href="#trabalhos" class="btn btn-ghost">Ver trabalhos</a>
       </div>
     </div>
 
     <a href="#trabalhos" class="scroll-cue">
-      <span>Ver trabalhos</span>
+      <span>Role</span>
       <span class="scroll-cue-line"></span>
     </a>
   </section>
 
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Edição</span><i>✦</i><span>Motion</span><i>✦</i><span>Reels &amp; Shorts</span><i>✦</i><span>Legendas</span><i>✦</i><span>YouTube</span><i>✦</i><span>Publicidade</span><i>✦</i><span>Lives</span><i>✦</i>
+      <span>Edição</span><i>✦</i><span>Motion</span><i>✦</i><span>Reels &amp; Shorts</span><i>✦</i><span>Legendas</span><i>✦</i><span>YouTube</span><i>✦</i><span>Publicidade</span><i>✦</i><span>Lives</span><i>✦</i>
+    </div>
+  </div>
+
+  <!-- ===================== TRABALHOS ===================== -->
   <section id="trabalhos" class="section trabalhos">
     <div class="section-inner">
-      <h2 class="section-title">Trabalhos</h2>
-      <p class="section-subtitle">Uma seleção de vídeos editados recentemente.</p>
-
-      <div class="carousel">
-        <button class="carousel-arrow carousel-arrow-left" id="carouselPrev" aria-label="Vídeo anterior">‹</button>
-        <div class="carousel-viewport">
-          <div class="carousel-track" id="carouselTrack"></div>
+      <header class="section-head">
+        <div>
+          <p class="section-index" data-reveal>01 <span>/ Trabalhos</span></p>
+          <h2 class="section-title" data-reveal>Cortes recentes</h2>
+          <p class="section-subtitle" data-reveal>Uma seleção de vídeos que editei. Clique em um clipe para assistir.</p>
         </div>
-        <button class="carousel-arrow carousel-arrow-right" id="carouselNext" aria-label="Próximo vídeo">›</button>
-      </div>
-      <div class="carousel-dots" id="carouselDots"></div>
-      <div class="see-more-container">
-      <a href="https://youtube.com/playlist?list=PLQHhkHqPbiF0&si=UWpPsmfSR9-zLBoA" target="_blank" rel="noopener noreferrer" class="see-more-btn">Clique aqui para ver mais</a>
+        <div class="rail-controls" data-reveal>
+          <button class="icon-btn" id="railPrev" type="button" aria-label="Clipes anteriores">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>
+          </button>
+          <button class="icon-btn" id="railNext" type="button" aria-label="Próximos clipes">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg>
+          </button>
+        </div>
+      </header>
     </div>
+
+    <div class="rail" id="workRail" tabindex="0" aria-label="Lista de trabalhos"></div>
+
+    <div class="section-inner">
+      <div class="timeline" aria-hidden="true">
+        <div class="timeline-ticks"></div>
+        <div class="timeline-playhead" id="timelinePlayhead"></div>
+      </div>
+      <div class="timeline-meta">
+        <span class="mono" id="railCounter">CLIP 01 / 01</span>
+        <a href="https://youtube.com/playlist?list=PLQHhkHqPbiF0&si=UWpPsmfSR9-zLBoA" target="_blank" rel="noopener noreferrer" class="link-arrow">Ver todos no YouTube <span aria-hidden="true">→</span></a>
+      </div>
     </div>
   </section>
 
+  <!-- ===================== FERRAMENTAS ===================== -->
   <section id="ferramentas" class="section ferramentas">
     <div class="section-inner">
-      <h2 class="section-title">Minhas Ferramentas</h2>
-      <p class="section-subtitle">O conjunto de programas que uso todos os dias para editar, legendar, gravar e transmitir com qualidade.</p>
+      <header class="section-head">
+        <div>
+          <p class="section-index" data-reveal>02 <span>/ Ferramentas</span></p>
+          <h2 class="section-title" data-reveal>Meu kit de edição</h2>
+          <p class="section-subtitle" data-reveal>Os programas que uso todos os dias para editar, legendar, gravar e transmitir com qualidade.</p>
+        </div>
+      </header>
 
       <div class="tools-group">
-        <h3 class="tools-group-title">Edição &amp; Pós-produção</h3>
-        <div class="tools-grid">
-          <div class="tool-card">Adobe Premiere Pro</div>
-          <div class="tool-card">Adobe After Effects</div>
-          <div class="tool-card">Adobe Photoshop</div>
-          <div class="tool-card">Adobe Media Encoder</div>
-          <div class="tool-card">CapCut</div>
-          <div class="tool-card">Sony Vegas</div>
-          <div class="tool-card">Camtasia</div>
-          <div class="tool-card">Captions</div>
+        <h3 class="tools-group-title" data-reveal><span class="mono">V1</span> Edição &amp; Pós-produção</h3>
+        <div class="tools-grid" data-reveal-stagger>
+          <div class="tool-card" data-reveal><span class="tool-icon">Pr</span><span class="tool-name">Adobe Premiere Pro</span></div>
+          <div class="tool-card" data-reveal><span class="tool-icon">Ae</span><span class="tool-name">Adobe After Effects</span></div>
+          <div class="tool-card" data-reveal><span class="tool-icon">Ps</span><span class="tool-name">Adobe Photoshop</span></div>
+          <div class="tool-card" data-reveal><span class="tool-icon">Me</span><span class="tool-name">Adobe Media Encoder</span></div>
+          <div class="tool-card" data-reveal><span class="tool-icon">Cc</span><span class="tool-name">CapCut</span></div>
+          <div class="tool-card" data-reveal><span class="tool-icon">Vg</span><span class="tool-name">Sony Vegas</span></div>
+          <div class="tool-card" data-reveal><span class="tool-icon">Cm</span><span class="tool-name">Camtasia</span></div>
+          <div class="tool-card" data-reveal><span class="tool-icon">Ca</span><span class="tool-name">Captions</span></div>
         </div>
       </div>
 
       <div class="tools-group">
-        <h3 class="tools-group-title">Gravação &amp; Transmissão</h3>
-        <div class="tools-grid">
-          <div class="tool-card">OBS Studio</div>
-          <div class="tool-card">Streamlabs</div>
+        <h3 class="tools-group-title" data-reveal><span class="mono">A1</span> Gravação &amp; Transmissão</h3>
+        <div class="tools-grid" data-reveal-stagger>
+          <div class="tool-card" data-reveal><span class="tool-icon">Ob</span><span class="tool-name">OBS Studio</span></div>
+          <div class="tool-card" data-reveal><span class="tool-icon">Sl</span><span class="tool-name">Streamlabs</span></div>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- ===================== SOBRE ===================== -->
   <section id="sobre" class="section sobre">
-    <div class="section-inner sobre-inner">
-      <h2 class="section-title">Sobre mim</h2>
+    <div class="section-inner">
+      <p class="section-index" data-reveal>03 <span>/ Sobre</span></p>
       <div class="sobre-content">
-        <div class="sobre-photo">
+        <figure class="sobre-photo" data-reveal="scale">
           <img src="assets/gustavo-photo.jpg" alt="Foto de Gustavo Lima, editor de vídeo" loading="lazy">
-        </div>
+          <span class="frame-corner frame-corner-tl" aria-hidden="true"></span>
+          <span class="frame-corner frame-corner-tr" aria-hidden="true"></span>
+          <span class="frame-corner frame-corner-bl" aria-hidden="true"></span>
+          <span class="frame-corner frame-corner-br" aria-hidden="true"></span>
+          <figcaption class="mono">GUSTAVO_LIMA.JPG</figcaption>
+        </figure>
         <div class="sobre-text">
-          <p>Sou Gustavo Bezerra de Lima, editor de vídeo de 29 anos e estudante de Análise e Desenvolvimento de Sistemas. Comecei minha trajetória no Grupo Alura, passando pelos times MusicDot e Alura Start, onde aprendi a unir narrativa, ritmo e técnica em cada corte.</p>
-          <p>Hoje atuo como editor de vídeo na agência de publicidade NCW e também assino a edição do meu próprio canal no YouTube — unindo experiência de mercado publicitário com uma visão criativa independente.</p>
+          <h2 class="section-title" data-reveal>Narrativa, ritmo e técnica em cada corte.</h2>
+          <p data-reveal>Sou Gustavo Bezerra de Lima, editor de vídeo de 29 anos e estudante de Análise e Desenvolvimento de Sistemas. Comecei minha trajetória no Grupo Alura, passando pelos times MusicDot e Alura Start, onde aprendi a unir narrativa, ritmo e técnica em cada corte.</p>
+          <p data-reveal>Hoje atuo como editor de vídeo na agência de publicidade NCW e também assino a edição do meu próprio canal no YouTube — unindo experiência de mercado publicitário com uma visão criativa independente.</p>
+
+          <dl class="credits" data-reveal-stagger>
+            <div class="credit" data-reveal><dt>Agora</dt><dd>Editor de vídeo — Agência NCW</dd></div>
+            <div class="credit" data-reveal><dt>Também</dt><dd>Edição do meu canal no YouTube</dd></div>
+            <div class="credit" data-reveal><dt>Antes</dt><dd>Grupo Alura — MusicDot &amp; Alura Start</dd></div>
+          </dl>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- ===================== CONTATO ===================== -->
   <section id="contato" class="section contato">
     <div class="section-inner contato-inner">
-      <h2 class="section-title">Vamos criar algo juntos?</h2>
-      <p class="section-subtitle">Tem um projeto em mente? Fale comigo por um dos canais abaixo.</p>
+      <p class="section-index" data-reveal>04 <span>/ Contato</span></p>
+      <h2 class="contato-title" data-reveal>Vamos criar algo <em>juntos?</em></h2>
+      <p class="section-subtitle" data-reveal>Tem um projeto em mente? Fale comigo por um dos canais abaixo.</p>
 
-      <div class="contato-links">
-        <a href="mailto:gustavo.ncg@gmail.com" class="contato-link">
-          <svg viewBox="0 0 24 24"><path d="M2 5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5Zm2 0 8 6 8-6H4Zm16 2.5-8 6-8-6V19h16V7.5Z"/></svg>
-          <span>gustavo.ncg@gmail.com</span>
+      <a href="mailto:gustavo.ncg@gmail.com" class="contato-email" data-reveal>gustavo.ncg@gmail.com <span aria-hidden="true">↗</span></a>
+
+      <div class="contato-links" data-reveal-stagger>
+        <a href="mailto:gustavo.ncg@gmail.com" class="contato-link" data-reveal>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5Zm2 0 8 6 8-6H4Zm16 2.5-8 6-8-6V19h16V7.5Z"/></svg>
+          <span>E-mail</span>
         </a>
-        <a href="https://instagram.com/gumalego" target="_blank" rel="noopener" class="contato-link">
-          <svg viewBox="0 0 24 24"><path d="M12 2c2.7 0 3.06.01 4.12.06 1.06.05 1.79.22 2.43.47.66.26 1.22.6 1.77 1.15.55.55.9 1.11 1.15 1.77.25.64.42 1.37.47 2.43.05 1.06.06 1.42.06 4.12s-.01 3.06-.06 4.12c-.05 1.06-.22 1.79-.47 2.43a4.9 4.9 0 0 1-1.15 1.77 4.9 4.9 0 0 1-1.77 1.15c-.64.25-1.37.42-2.43.47-1.06.05-1.42.06-4.12.06s-3.06-.01-4.12-.06c-1.06-.05-1.79-.22-2.43-.47a4.9 4.9 0 0 1-1.77-1.15 4.9 4.9 0 0 1-1.15-1.77c-.25-.64-.42-1.37-.47-2.43C2.01 15.06 2 14.7 2 12s.01-3.06.06-4.12c.05-1.06.22-1.79.47-2.43.26-.66.6-1.22 1.15-1.77A4.9 4.9 0 0 1 5.45 2.53c.64-.25 1.37-.42 2.43-.47C8.94 2.01 9.3 2 12 2Zm0 1.8c-2.65 0-2.98.01-4.02.06-.87.04-1.34.18-1.65.3-.42.16-.72.36-1.03.67-.31.31-.51.61-.67 1.03-.12.31-.26.78-.3 1.65C4.29 8.02 4.28 8.35 4.28 11s.01 2.98.06 4.02c.04.87.18 1.34.3 1.65.16.42.36.72.67 1.03.31.31.61.51 1.03.67.31.12.78.26 1.65.3 1.04.05 1.37.06 4.02.06s2.98-.01 4.02-.06c.87-.04 1.34-.18 1.65-.3.42-.16.72-.36 1.03-.67.31-.31.51-.61.67-1.03.12-.31.26-.78.3-1.65.05-1.04.06-1.37.06-4.02s-.01-2.98-.06-4.02c-.04-.87-.18-1.34-.3-1.65a2.7 2.7 0 0 0-.67-1.03 2.7 2.7 0 0 0-1.03-.67c-.31-.12-.78-.26-1.65-.3C14.98 3.81 14.65 3.8 12 3.8Zm0 3.05a5.15 5.15 0 1 1 0 10.3 5.15 5.15 0 0 1 0-10.3Zm0 1.8a3.35 3.35 0 1 0 0 6.7 3.35 3.35 0 0 0 0-6.7Zm5.35-2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>
+        <a href="https://instagram.com/gumalego" target="_blank" rel="noopener" class="contato-link" data-reveal>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c2.7 0 3.06.01 4.12.06 1.06.05 1.79.22 2.43.47.66.26 1.22.6 1.77 1.15.55.55.9 1.11 1.15 1.77.25.64.42 1.37.47 2.43.05 1.06.06 1.42.06 4.12s-.01 3.06-.06 4.12c-.05 1.06-.22 1.79-.47 2.43a4.9 4.9 0 0 1-1.15 1.77 4.9 4.9 0 0 1-1.77 1.15c-.64.25-1.37.42-2.43.47-1.06.05-1.42.06-4.12.06s-3.06-.01-4.12-.06c-1.06-.05-1.79-.22-2.43-.47a4.9 4.9 0 0 1-1.77-1.15 4.9 4.9 0 0 1-1.15-1.77c-.25-.64-.42-1.37-.47-2.43C2.01 15.06 2 14.7 2 12s.01-3.06.06-4.12c.05-1.06.22-1.79.47-2.43.26-.66.6-1.22 1.15-1.77A4.9 4.9 0 0 1 5.45 2.53c.64-.25 1.37-.42 2.43-.47C8.94 2.01 9.3 2 12 2Zm0 1.8c-2.65 0-2.98.01-4.02.06-.87.04-1.34.18-1.65.3-.42.16-.72.36-1.03.67-.31.31-.51.61-.67 1.03-.12.31-.26.78-.3 1.65C4.29 8.02 4.28 8.35 4.28 11s.01 2.98.06 4.02c.04.87.18 1.34.3 1.65.16.42.36.72.67 1.03.31.31.61.51 1.03.67.31.12.78.26 1.65.3 1.04.05 1.37.06 4.02.06s2.98-.01 4.02-.06c.87-.04 1.34-.18 1.65-.3.42-.16.72-.36 1.03-.67.31-.31.51-.61.67-1.03.12-.31.26-.78.3-1.65.05-1.04.06-1.37.06-4.02s-.01-2.98-.06-4.02c-.04-.87-.18-1.34-.3-1.65a2.7 2.7 0 0 0-.67-1.03 2.7 2.7 0 0 0-1.03-.67c-.31-.12-.78-.26-1.65-.3C14.98 3.81 14.65 3.8 12 3.8Zm0 3.05a5.15 5.15 0 1 1 0 10.3 5.15 5.15 0 0 1 0-10.3Zm0 1.8a3.35 3.35 0 1 0 0 6.7 3.35 3.35 0 0 0 0-6.7Zm5.35-2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>
           <span>@gumalego</span>
         </a>
-        <a href="https://www.youtube.com/@GuMalego" target="_blank" rel="noopener" class="contato-link">
-          <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.11-2.12C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.39.58A3 3 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3 3 0 0 0 2.11 2.12C4.5 20.5 12 20.5 12 20.5s7.5 0 9.39-.58a3 3 0 0 0 2.11-2.12A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.4 3.6-6.4 3.6Z"/></svg>
+        <a href="https://www.youtube.com/@GuMalego" target="_blank" rel="noopener" class="contato-link" data-reveal>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.11-2.12C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.39.58A3 3 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3 3 0 0 0 2.11 2.12C4.5 20.5 12 20.5 12 20.5s7.5 0 9.39-.58a3 3 0 0 0 2.11-2.12A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.4 3.6-6.4 3.6Z"/></svg>
           <span>YouTube</span>
+        </a>
+        <a href="https://www.linkedin.com/in/gustavo-bezerra-lima/" target="_blank" rel="noopener" class="contato-link" data-reveal>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+          <span>LinkedIn</span>
         </a>
       </div>
     </div>
   </section>
 
+  <!-- ===================== FOOTER / CRÉDITOS ===================== -->
   <footer class="footer">
     <div class="footer-inner">
-      <a href="https://linktr.ee/gumalego" target="_blank" rel="noopener" class="footer-linktree">Minhas Redes</a>
+      <p class="footer-fim">Fim<span class="hero-dot">.</span></p>
       <div class="footer-socials">
+        <a href="https://linktr.ee/gumalego" target="_blank" rel="noopener">Minhas redes</a>
         <a href="https://instagram.com/gumalego" target="_blank" rel="noopener">Instagram</a>
         <a href="https://www.youtube.com/@GuMalego" target="_blank" rel="noopener">YouTube</a>
         <a href="https://www.linkedin.com/in/gustavo-bezerra-lima/" target="_blank" rel="noopener">LinkedIn</a>
       </div>
-      <p class="footer-copy">© 2026 Gustavo Lima. Todos os direitos reservados.</p>
+      <p class="footer-copy mono">© 2026 Gustavo Lima — Editado com cuidado.</p>
     </div>
   </footer>
+
+  <!-- ===================== PLAYER MODAL ===================== -->
+  <dialog class="video-modal" id="videoModal" aria-label="Player de vídeo">
+    <button class="video-modal-close" id="videoModalClose" type="button" aria-label="Fechar vídeo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+    </button>
+    <div class="video-modal-frame" id="videoModalFrame"></div>
+    <div class="video-modal-footer">
+      <span class="mono" id="videoModalTitle"></span>
+      <a class="link-arrow" id="videoModalYoutube" href="https://www.youtube.com/@GuMalego" target="_blank" rel="noopener">Abrir no YouTube <span aria-hidden="true">↗</span></a>
+    </div>
+  </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
   <script type="module" src="js/videos.js"></script>

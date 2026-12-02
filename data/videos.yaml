@@ -8,6 +8,14 @@
 #
 # Pode colar o link completo (watch?v=, youtu.be/, /shorts/) ou
 # apenas o ID do vídeo — os dois formatos funcionam.
+#
+# Opcional: para dar título e categoria a um vídeo, use assim:
+#   - url: "https://youtube.com/shorts/ID"
+#     titulo: "Campanha X"
+#     categoria: "Reels"
+#
+# Links de playlist são ignorados (não têm um vídeo para mostrar).
+# Links /shorts/ aparecem em formato vertical automaticamente.
 # ============================================================
 
 videos:
