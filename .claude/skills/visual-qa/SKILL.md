@@ -1,46 +1,55 @@
 ---
 name: visual-qa
-description: Abre o portfólio num navegador, tira screenshots em desktop/tablet/mobile, revisa problemas visuais (layout quebrado, overflow, contraste, alinhamento, hierarquia, estados de hover/foco) e corrige. Use depois de qualquer mudança visual no site, ou quando o usuário pedir para revisar, conferir, testar ou "ver como ficou" o visual.
+description: Abre o portfólio num Chrome headless, tira screenshots das cenas em desktop e celular, testa todos os vídeos do player, confere o layout de movimento reduzido e roda o Lighthouse (performance, acessibilidade, boas práticas, SEO), corrigindo o que encontrar. Use depois de qualquer mudança visual no site, ou quando o usuário pedir para revisar, validar, testar, rodar Lighthouse ou "ver como ficou".
 ---
 
-# Visual QA
+# Visual QA (automatizada)
 
-## 1. Servir o site
+Scripts em `scripts/` desta skill. Rode-os de um diretório de trabalho no **scratchpad** (nunca no repositório), onde as dependências ficam instaladas.
 
-O site carrega `data/videos.yaml` via `fetch`, então **não** funciona por `file://`. Suba um servidor estático na raiz do projeto em segundo plano:
+## 1. Preparar
 
 ```bash
-python3 -m http.server 5173
+# na raiz do projeto, em segundo plano
+python3 -m http.server 5173 --bind 127.0.0.1
 ```
 
-URL: `http://localhost:5173/`.
+No scratchpad (uma vez por sessão):
 
-## 2. Capturar
+```bash
+npm init -y && npm i lighthouse@12 playwright-core@1
+cp <skill>/scripts/* .
+```
 
-Use a ferramenta de navegador disponível na sessão, nesta ordem de preferência: navegador embutido do app (`mcp__Claude_Browser__*`, leia a skill `anthropic-skills:built-in-browser`), Claude in Chrome (`mcp__claude-in-chrome__*`, leia `anthropic-skills:chrome-browser`), ou `mcp__rea__capture_web_screenshot`. Sem nenhuma delas, use Playwright via `npx playwright screenshot --viewport-size=W,H --full-page URL arquivo.png` e abra os PNGs com Read.
+Usa o Google Chrome instalado (`channel: 'chrome'`); não precisa baixar navegador.
 
-Salve no scratchpad da sessão, nunca no repositório.
+## 2. Rodar
 
-Larguras: **1440×900**, **768×1024**, **375×812**. Para cada uma: página inteira + cada seção (`#hero`, `#trabalhos`, `#ferramentas`, `#sobre`, `#contato`, footer). Antes de capturar, role até o fim e volte (para disparar animações de reveal) e espere as thumbnails carregarem.
+| Script | O que faz |
+|---|---|
+| `node shots.mjs <prefixo>` | Screenshots em pontos do scroll de cada cena (hero, manifesto, estilo, galeria, bento, sobre, contato) em 1440×900 e 390×844; imprime alturas das seções, overflow horizontal e erros de console. |
+| `node allclips.mjs` | Abre cada vídeo de Trabalhos no player pelo teclado e diz se tocou ou caiu no fallback "Assistir no YouTube" (vídeo com incorporação bloqueada). |
+| `./lighthouse.sh <nome> [desktop]` | Lighthouse mobile (padrão) ou desktop; imprime as 4 notas, LCP/CLS/TBT e toda auditoria abaixo de 0.9. Relatório HTML em `lh-<nome>.report.html`. |
+
+Também teste o layout de movimento reduzido (`reducedMotion: 'reduce'` no contexto do Playwright): sem a classe `scenes`, tudo deve aparecer empilhado e legível.
+
+Abra os PNGs com Read. Para revisar o celular de uma vez, junte as capturas numa grade (página HTML com as imagens + screenshot).
 
 ## 3. Checklist
 
-Para cada screenshot, avalie e anote problemas com seção + largura:
-
-- **Layout**: overflow horizontal (`document.documentElement.scrollWidth > innerWidth`), elementos cortados, sobrepostos ou desalinhados, espaçamentos inconsistentes entre seções.
-- **Tipografia**: hierarquia clara (h1 > h2 > corpo), sem quebras feias (palavra órfã no título, hifenização estranha), comprimento de linha ≤ ~75 caracteres.
-- **Contraste**: texto ≥ 4.5:1 (grande ≥ 3:1), em especial texto sobre o vídeo do hero e `--text-muted`.
-- **Mídia**: thumbnails carregaram, proporções certas (Shorts 9:16, reel 16:9), sem tarjas pretas indesejadas, foto do "Sobre" sem distorção.
-- **Interação**: hover e `:focus-visible` visíveis (teste com Tab), menu mobile abre/fecha, carrossel navega, modal abre/fecha e para o som.
-- **Consistência**: só cores/raios/sombras do sistema de tokens; accent usado com moderação.
-- **Console**: sem erros de JS ou 404.
+- **Layout**: sem overflow horizontal; nada encostando na navbar; cenas presas (hero, manifesto, estilo, galeria) avançam com o scroll e terminam no estado certo.
+- **Hero**: o reel de fundo não pode mostrar controles/título/marca d'água do YouTube.
+- **Tipografia**: hierarquia clara, sem palavra órfã feia em títulos.
+- **Contraste**: texto ≥ 4.5:1 (grande ≥ 3:1). Texto "apagado" usa `--text-dim` só em fonte grande.
+- **Mídia**: miniaturas carregam, Shorts em 9:16 (`oardefault`), reel em 16:9.
+- **Player**: abre, toca, fecha com Esc e devolve o foco ao card; vídeos bloqueados mostram o fallback.
+- **Lighthouse**: meta ≥ 95 em todas as categorias, mobile e desktop.
+- **Console**: sem erros.
 
 ## 4. Corrigir e repetir
 
-1. Liste os problemas por gravidade (quebrado > ilegível > inconsistente > detalhe).
-2. Corrija em `css/style.css` / `js/*.js` / `index.html` com mudanças mínimas.
-3. Capture de novo as larguras afetadas e confirme. No máximo 3 rodadas; o que sobrar, reporte ao usuário.
+Liste os problemas por gravidade (quebrado > ilegível > inconsistente > detalhe), corrija com mudanças mínimas e rode de novo os scripts afetados. No máximo 3 rodadas; o que sobrar, reporte.
 
 ## 5. Relatório
 
-Resumo curto para o usuário: o que foi corrigido, o que ficou pendente e por quê, e os caminhos completos dos screenshots finais. Ao final, encerre o servidor local.
+Notas do Lighthouse antes/depois, o que foi corrigido, o que ficou pendente e por quê, e caminhos completos dos screenshots. Ao final, encerre o servidor local.

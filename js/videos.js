@@ -1,14 +1,14 @@
-// Lê data/videos.yaml e monta: vídeo de fundo da Hero, trilho de Trabalhos e o player modal.
-// videos[0] -> Demo Reel (Hero) | videos[1..] -> Trabalhos
+// Lê data/videos.yaml e monta: reel do hero, celular da seção Estilo, galeria de Trabalhos e o player.
+// videos[0] -> Demo Reel (hero) | videos[1..] -> Trabalhos (os 4 primeiros também ilustram o "Estilo")
 // Cada item pode ser só o link (string) ou um objeto { url, titulo, categoria }.
 //
-// Os players usam a YouTube IFrame API para detectar vídeos que não podem tocar
-// fora do YouTube (ex.: bloqueio de incorporação por direitos de música). Nesses
-// casos o site mostra a miniatura + botão "Assistir no YouTube" em vez de um erro.
+// Os players usam a YouTube IFrame API (domínio youtube-nocookie) para detectar vídeos que não podem
+// tocar fora do YouTube. Nesses casos o site mostra a miniatura + "Assistir no YouTube" em vez de um erro.
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const saveData = Boolean(navigator.connection?.saveData);
 const pageOrigin = /^https?:$/.test(location.protocol) ? location.origin : undefined;
+const YT_HOST = 'https://www.youtube-nocookie.com';
 
 /* ---------------- Dados ---------------- */
 function extractYoutubeId(value) {
@@ -43,6 +43,12 @@ function normalizeEntry(entry) {
 }
 
 const thumb = (id, quality) => `https://i.ytimg.com/vi/${id}/${quality}.jpg`;
+
+// Shorts têm miniatura vertical em alta (1080×1920); vídeos normais usam a 16:9.
+function setThumb(img, item) {
+  img.addEventListener('error', () => { img.src = thumb(item.id, 'hqdefault'); }, { once: true });
+  img.src = thumb(item.id, item.vertical ? 'oardefault' : 'maxresdefault');
+}
 
 /* ---------------- YouTube IFrame API ---------------- */
 let ytApiPromise = null;
@@ -101,19 +107,24 @@ function renderFallback(container, item, message) {
   container.replaceChildren(box);
 }
 
-function renderPlainIframe(container, item) {
+function renderPlainIframe(container, item, title) {
   const iframe = document.createElement('iframe');
   const params = new URLSearchParams(basePlayerVars({ autoplay: 1 }));
-  iframe.src = `https://www.youtube.com/embed/${item.id}?${params}`;
-  iframe.title = item.titulo || 'Vídeo';
+  iframe.src = `${YT_HOST}/embed/${item.id}?${params}`;
+  iframe.title = title;
   iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
   iframe.referrerPolicy = 'strict-origin-when-cross-origin';
   iframe.allowFullscreen = true;
   container.replaceChildren(iframe);
 }
 
+function destroyModalPlayer() {
+  try { modalPlayer?.destroy(); } catch { /* ignora */ }
+  modalPlayer = null;
+}
+
 export function openVideoModal(item, title = 'Vídeo') {
-  if (!modal || !modalFrame) return;
+  if (!modal || !modalFrame || !item) return;
   const session = ++modalSession;
   lastTrigger = document.activeElement;
 
@@ -135,6 +146,7 @@ export function openVideoModal(item, title = 'Vídeo') {
       const host = document.createElement('div');
       modalFrame.replaceChildren(host);
       modalPlayer = new YT.Player(host, {
+        host: YT_HOST,
         videoId: item.id,
         playerVars: basePlayerVars({ autoplay: 1 }),
         events: {
@@ -152,24 +164,16 @@ export function openVideoModal(item, title = 'Vídeo') {
             renderFallback(
               modalFrame,
               item,
-              blocked
-                ? 'Este vídeo só pode ser assistido direto no YouTube.'
-                : 'Não foi possível carregar o vídeo aqui.',
+              blocked ? 'Este vídeo só pode ser assistido direto no YouTube.' : 'Não foi possível carregar o vídeo aqui.',
             );
           },
         },
       });
     })
     .catch(() => {
-      // Sem a API (bloqueador, rede lenta): embed simples, com o link do YouTube logo abaixo.
       if (session !== modalSession || !modal.open) return;
-      renderPlainIframe(modalFrame, item);
+      renderPlainIframe(modalFrame, item, title);
     });
-}
-
-function destroyModalPlayer() {
-  try { modalPlayer?.destroy(); } catch { /* ignora */ }
-  modalPlayer = null;
 }
 
 if (modal) {
@@ -178,7 +182,7 @@ if (modal) {
     destroyModalPlayer();
     modalFrame.replaceChildren(); // garante que o som pare
     document.body.classList.remove('modal-open');
-    lastTrigger?.focus?.();
+    lastTrigger?.focus?.({ preventScroll: true });
   });
   modal.addEventListener('click', (event) => {
     if (event.target === modal) modal.close();
@@ -187,31 +191,18 @@ if (modal) {
 }
 
 /* ---------------- Hero ---------------- */
-function renderHero(reel) {
-  const poster = document.getElementById('heroPoster');
+function startHeroVideo(reel) {
   const videoWrap = document.getElementById('heroVideo');
-  const playBtn = document.getElementById('playReel');
-  if (!reel) {
-    playBtn?.remove();
-    return;
-  }
-
-  if (poster) {
-    poster.addEventListener('load', () => poster.classList.add('is-loaded'));
-    poster.addEventListener('error', () => { poster.src = thumb(reel.id, 'hqdefault'); }, { once: true });
-    poster.src = thumb(reel.id, 'maxresdefault');
-  }
-
-  playBtn?.addEventListener('click', () => openVideoModal(reel, 'Demo Reel'));
-
   if (!videoWrap || prefersReducedMotion || saveData) return;
 
+  let revealTimer = null;
   loadYouTubeApi()
     .then((YT) => {
       const host = document.createElement('div');
       videoWrap.replaceChildren(host);
       // eslint-disable-next-line no-new
       new YT.Player(host, {
+        host: YT_HOST,
         videoId: reel.id,
         playerVars: basePlayerVars({
           autoplay: 1, mute: 1, loop: 1, playlist: reel.id, controls: 0, disablekb: 1, fs: 0,
@@ -220,15 +211,19 @@ function renderHero(reel) {
           onReady: (event) => {
             const iframe = event.target.getIframe();
             iframe.tabIndex = -1;
-            iframe.title = 'Demo Reel (fundo)';
+            iframe.title = 'Demo Reel (fundo, sem som)';
             event.target.mute();
             event.target.playVideo();
           },
           onStateChange: (event) => {
-            // só revela o vídeo quando ele de fato está tocando
-            if (event.data === YT.PlayerState.PLAYING) videoWrap.classList.add('is-playing');
+            // Só revela o vídeo quando ele está tocando há alguns segundos:
+            // é o tempo de o YouTube esconder os próprios controles e o título.
+            if (event.data === YT.PlayerState.PLAYING && !revealTimer) {
+              revealTimer = setTimeout(() => videoWrap.classList.add('is-playing'), 3000);
+            }
           },
           onError: () => {
+            clearTimeout(revealTimer);
             videoWrap.classList.remove('is-playing');
             videoWrap.replaceChildren(); // fica só o poster
           },
@@ -238,14 +233,75 @@ function renderHero(reel) {
     .catch(() => { /* sem API: fica só o poster */ });
 }
 
-/* ---------------- Trabalhos ---------------- */
-function createWorkCard(item, index) {
+function renderHero(reel) {
+  const poster = document.getElementById('heroPoster');
+  const buttons = [document.getElementById('playReel'), document.getElementById('playReelEnd')];
+  if (!reel) {
+    buttons.forEach((b) => b?.remove());
+    return;
+  }
+
+  // O HTML já traz o poster do reel atual (carrega rápido); troca se o YAML apontar outro vídeo.
+  const expected = thumb(reel.id, 'maxresdefault');
+  if (poster && poster.src !== expected) {
+    poster.addEventListener('error', () => { poster.src = thumb(reel.id, 'hqdefault'); }, { once: true });
+    poster.src = expected;
+  }
+
+  buttons.forEach((b) => b?.addEventListener('click', () => openVideoModal(reel, 'Demo Reel')));
+
+  // O vídeo de fundo (pesado) só carrega quando a pessoa interage com a página.
+  const events = ['scroll', 'pointermove', 'touchstart', 'keydown'];
+  const start = () => {
+    events.forEach((e) => window.removeEventListener(e, start));
+    startHeroVideo(reel);
+  };
+  events.forEach((e) => window.addEventListener(e, start, { once: true, passive: true }));
+}
+
+/* ---------------- Estilo: celular ---------------- */
+function renderPhone(items) {
+  const screen = document.getElementById('phoneScreen');
+  const phone = document.getElementById('phone');
+  const play = document.getElementById('phonePlay');
+  const chapters = document.querySelectorAll('.chapter');
+  if (!screen || !phone) return;
+
+  if (items.length === 0) {
+    play?.remove();
+    return;
+  }
+
+  const count = Math.max(1, chapters.length);
+  const examples = Array.from({ length: count }, (_, i) => items[i % items.length]);
+
+  examples.forEach((item, i) => {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.decoding = 'async';
+    img.loading = 'lazy';
+    img.dataset.index = String(i);
+    if (i === Number(phone.dataset.active || 0)) img.classList.add('is-active');
+    setThumb(img, item);
+    screen.appendChild(img);
+  });
+
+  play?.addEventListener('click', () => {
+    const index = Number(phone.dataset.active || 0);
+    const chapterName = chapters[index]?.querySelector('.chapter-title')?.textContent.replace(/\s+/g, ' ').trim();
+    openVideoModal(examples[index], chapterName ? `Exemplo: ${chapterName}` : 'Exemplo');
+  });
+}
+
+/* ---------------- Trabalhos: galeria ---------------- */
+function createWorkItem(item, index) {
   const number = String(index + 1).padStart(2, '0');
   const title = item.titulo || `Clip ${number}`;
 
+  const li = document.createElement('li');
   const card = document.createElement('button');
   card.type = 'button';
-  card.className = `work-card${item.vertical ? ' is-vertical' : ''}`;
+  card.className = `work-card${item.vertical ? '' : ' is-wide'}`;
   card.setAttribute('aria-label', `Assistir: ${title}`);
 
   const img = document.createElement('img');
@@ -253,88 +309,52 @@ function createWorkCard(item, index) {
   img.alt = '';
   img.loading = 'lazy';
   img.decoding = 'async';
-  img.addEventListener('error', () => { img.src = thumb(item.id, 'hqdefault'); }, { once: true });
-  img.src = thumb(item.id, item.vertical ? 'hqdefault' : 'maxresdefault');
+  setThumb(img, item);
 
   card.innerHTML = `
-    <span class="work-meta">
-      <span class="work-num mono">${number}</span>
-      ${item.categoria ? '<span class="work-tag"></span>' : ''}
-    </span>
+    <span class="work-num" aria-hidden="true">${number}</span>
     <span class="work-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-    <span class="work-info"><span class="work-title"></span></span>
+    <span class="work-info"><span class="work-title"></span>${item.categoria ? '<span class="work-tag"></span>' : ''}</span>
   `;
   card.prepend(img);
   card.querySelector('.work-title').textContent = title;
   if (item.categoria) card.querySelector('.work-tag').textContent = item.categoria;
-
   card.addEventListener('click', () => openVideoModal(item, title));
-  return card;
+
+  li.appendChild(card);
+  return li;
 }
 
-function renderWorks(items) {
-  const rail = document.getElementById('workRail');
-  const prev = document.getElementById('railPrev');
-  const next = document.getElementById('railNext');
-  const playhead = document.getElementById('timelinePlayhead');
-  const counter = document.getElementById('railCounter');
-  if (!rail) return;
+function renderGallery(items) {
+  const track = document.getElementById('galleryTrack');
+  if (!track) return;
 
-  if (items.length === 0) {
-    rail.closest('section')?.classList.add('is-empty');
-    return;
-  }
+  items.forEach((item, i) => track.appendChild(createWorkItem(item, i)));
 
-  items.forEach((item, i) => rail.appendChild(createWorkCard(item, i)));
-  const cards = Array.from(rail.children);
-  const total = String(cards.length).padStart(2, '0');
-
-  const step = () => (cards[0]?.getBoundingClientRect().width || 300) + parseFloat(getComputedStyle(rail).columnGap || 0);
-
-  function update() {
-    const max = rail.scrollWidth - rail.clientWidth;
-    const progress = max > 0 ? rail.scrollLeft / max : 0;
-    if (playhead) playhead.style.setProperty('--progress', progress.toFixed(4));
-    const current = max > 0 && rail.scrollLeft >= max - 2
-      ? cards.length
-      : Math.min(cards.length, Math.round(rail.scrollLeft / step()) + 1);
-    if (counter) counter.textContent = `CLIP ${String(current).padStart(2, '0')} / ${total}`;
-    if (prev) prev.disabled = rail.scrollLeft <= 2;
-    if (next) next.disabled = rail.scrollLeft >= max - 2;
-  }
-
-  let ticking = false;
-  rail.addEventListener('scroll', () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => { update(); ticking = false; });
-  }, { passive: true });
-  window.addEventListener('resize', update);
-
-  const behavior = prefersReducedMotion ? 'auto' : 'smooth';
-  prev?.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior }));
-  next?.addEventListener('click', () => rail.scrollBy({ left: step(), behavior }));
-  rail.addEventListener('keydown', (event) => {
-    if (event.target !== rail) return;
-    if (event.key === 'ArrowRight') { event.preventDefault(); rail.scrollBy({ left: step(), behavior }); }
-    if (event.key === 'ArrowLeft') { event.preventDefault(); rail.scrollBy({ left: -step(), behavior }); }
-  });
-
-  update();
+  const more = document.createElement('li');
+  more.innerHTML = `
+    <a class="more-card" href="https://www.youtube.com/@GuMalego" target="_blank" rel="noopener">
+      <strong>Tem muito mais no canal.</strong>
+      <span class="link-arrow">Ver no YouTube <span aria-hidden="true">→</span></span>
+    </a>`;
+  track.appendChild(more);
 }
 
 /* ---------------- Init ---------------- */
 async function init() {
+  let entries = [];
   try {
     const response = await fetch('data/videos.yaml', { cache: 'no-cache' });
     const data = window.jsyaml.load(await response.text());
-    const entries = (data?.videos || []).map(normalizeEntry).filter(Boolean);
-
-    renderHero(entries[0]);
-    renderWorks(entries.slice(1));
+    entries = (data?.videos || []).map(normalizeEntry).filter(Boolean);
   } catch (error) {
     console.error('Não foi possível carregar data/videos.yaml', error);
   }
+
+  renderHero(entries[0]);
+  renderPhone(entries.slice(1));
+  renderGallery(entries.slice(1));
+  document.dispatchEvent(new CustomEvent('videos:ready'));
 }
 
 init();
